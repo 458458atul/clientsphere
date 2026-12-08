@@ -149,7 +149,9 @@ export default function DashboardPage() {
                 <div key={lead.id} className="flex justify-between items-center bg-gray-50 p-4 rounded-lg border border-gray-200 hover:shadow-md transition">
                   <div>
                     <h3 className="font-semibold text-gray-800 text-lg">{lead.firstName} {lead.lastName}</h3>
-                    <p className="text-sm text-gray-600 mt-1">{lead.email || 'No email provided'}</p>
+           <p className="text-sm text-black-600 mt-1">{lead.email || 'No email provided'}</p>
+<p className="text-sm font-semibold text-green-600 mt-1">Score: {lead.score}</p>
+
                   </div>
                   
                   {/* NEW: Dropdown for Status */}
