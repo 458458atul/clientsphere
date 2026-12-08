@@ -109,17 +109,23 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-gray-100 p-8" style={{ color: '#1f2937' }}>
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="max-w-5xl mx-auto space-y-6">
         
         {/* Header */}
-        <div className="flex justify-between items-center bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-          <div className="flex items-center gap-4">
-            <h1 className="text-2xl font-bold text-gray-800">ClientSphere Dashboard</h1>
+        <div className="flex flex-wrap justify-between items-center bg-white p-6 rounded-xl shadow-sm border border-gray-200 gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <h1 className="text-2xl font-bold text-gray-800">ClientSphere</h1>
             <button 
               onClick={() => router.push('/opportunities')}
               className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-medium transition"
             >
               View Sales Pipeline
+            </button>
+            <button 
+              onClick={() => router.push('/companies')}
+              className="bg-gray-800 hover:bg-gray-900 text-white px-5 py-2 rounded-lg font-medium transition"
+            >
+              View Companies
             </button>
           </div>
           <button 

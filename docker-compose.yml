@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: clientsphere
     ports:
-      - "5433:5432"
+      - "5433:5432" # Host port 5433, Container port 5432
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -20,7 +20,8 @@ services:
     ports:
       - "4000:4000"
     environment:
-      - DATABASE_URL=postgresql://postgres:postgres@db:5433/clientsphere?schema=public
+      # Yahan 5432 likha hai kyunki API Docker ke andar database se baat kar raha hai
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/clientsphere?schema=public
       - PORT=4000
       - JWT_SECRET=super-secret-key
     depends_on:
