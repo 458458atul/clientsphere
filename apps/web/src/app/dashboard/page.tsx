@@ -1,0 +1,175 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import api from "@/lib/api";
+
+export default function DashboardPage() {
+  const router = useRouter();
+  const [leads, setLeads] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Form States
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const fetchLeads = async () => {
+    try {
+      const res = await api.get("/leads");
+      setLeads(res.data.data);
+    } catch (err) {
+      console.error("Failed to fetch leads", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+    fetchLeads();
+  }, [router]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    router.push("/login");
+  };
+
+  const handleAddLead = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setErrorMsg("");
+
+    try {
+      await api.post("/leads", { firstName, lastName, email });
+      setFirstName("");
+      setLastName("");
+      setEmail("");
+      fetchLeads();
+    } catch (err: any) {
+      setErrorMsg(err.response?.data?.message || "Failed to create lead");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // NEW: Status Change Handler
+  const handleStatusChange = async (id: string, newStatus: string) => {
+    try {
+      await api.patch(`/leads/${id}/status`, { status: newStatus });
+      fetchLeads();
+    } catch (err) {
+      console.error("Failed to update status", err);
+    }
+  };
+
+  if (loading) return <div className="p-8 text-center text-gray-800">Loading Dashboard...</div>;
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-8" style={{ color: '#1f2937' }}>
+      <div className="max-w-4xl mx-auto space-y-6">
+        
+        {/* Header */}
+        <div className="flex justify-between items-center bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+          <h1 className="text-2xl font-bold text-gray-800">ClientSphere Dashboard</h1>
+          <button 
+            onClick={handleLogout}
+            className="bg-red-500 hover:bg-red-600 text-white px-5 py-2 rounded-lg font-medium transition"
+          >
+            Logout
+          </button>
+        </div>
+
+        {/* Add Lead Form */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Add New Lead</h2>
+          
+          {errorMsg && <div className="mb-4 text-red-500 text-sm">{errorMsg}</div>}
+
+          <form onSubmit={handleAddLead} className="flex flex-col md:flex-row gap-4 items-end">
+            <div className="flex-1 w-full">
+              <label className="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+              <input 
+                type="text" 
+                value={firstName} 
+                onChange={(e) => setFirstName(e.target.value)}
+                required
+                className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
+                placeholder="John"
+              />
+            </div>
+            <div className="flex-1 w-full">
+              <label className="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+              <input 
+                type="text" 
+                value={lastName} 
+                onChange={(e) => setLastName(e.target.value)}
+                required
+                className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
+                placeholder="Doe"
+              />
+            </div>
+            <div className="flex-1 w-full">
+              <label className="block text-sm font-medium text-gray-700 mb-1">Email (Optional)</label>
+              <input 
+                type="email" 
+                value={email} 
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
+                placeholder="john@example.com"
+              />
+            </div>
+            <button 
+              type="submit" 
+              disabled={isSubmitting}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md font-medium transition disabled:opacity-50 h-[42px]"
+            >
+              {isSubmitting ? "Adding..." : "Add Lead"}
+            </button>
+          </form>
+        </div>
+
+        {/* Leads Section */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <h2 className="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">
+            Your Leads ({leads.length})
+          </h2>
+          
+          {leads.length === 0 ? (
+            <p className="text-gray-500 py-4">No leads found. Add one above.</p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {leads.map((lead) => (
+                <div key={lead.id} className="flex justify-between items-center bg-gray-50 p-4 rounded-lg border border-gray-200 hover:shadow-md transition">
+                  <div>
+                    <h3 className="font-semibold text-gray-800 text-lg">{lead.firstName} {lead.lastName}</h3>
+                    <p className="text-sm text-gray-600 mt-1">{lead.email || 'No email provided'}</p>
+                  </div>
+                  
+                  {/* NEW: Dropdown for Status */}
+                  <select 
+                    value={lead.status}
+                    onChange={(e) => handleStatusChange(lead.id, e.target.value)}
+                    className="bg-blue-50 text-blue-700 border border-blue-200 px-3 py-2 rounded-md text-sm font-bold uppercase focus:outline-none cursor-pointer"
+                  >
+                    <option value="NEW">NEW</option>
+                    <option value="CONTACTED">CONTACTED</option>
+                    <option value="QUALIFIED">QUALIFIED</option>
+                    <option value="LOST">LOST</option>
+                  </select>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        
+      </div>
+    </div>
+  );
+}
