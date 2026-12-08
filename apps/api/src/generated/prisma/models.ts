@@ -8,10 +8,10 @@
  *
  * 🟢 You can import this file directly.
  */
-export type * from './models/User.ts'
-export type * from './models/Lead.ts'
-export type * from './models/Company.ts'
-export type * from './models/Contact.ts'
-export type * from './models/ContactCompany.ts'
-export type * from './models/Opportunity.ts'
-export type * from './commonInputTypes.ts'
+export type * from './models/User'
+export type * from './models/Lead'
+export type * from './models/Company'
+export type * from './models/Contact'
+export type * from './models/ContactCompany'
+export type * from './models/Opportunity'
+export type * from './commonInputTypes'

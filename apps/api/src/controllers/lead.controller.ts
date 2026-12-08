@@ -1,7 +1,7 @@
 import { Response } from 'express';
 import { prisma } from '../lib/prisma';
 import { AuthRequest } from '../middleware/auth.middleware';
-import axios from 'axios'; // <-- NEW IMPORT
+import axios from 'axios';
 
 export const createLead = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
@@ -24,7 +24,6 @@ export const createLead = async (req: AuthRequest, res: Response): Promise<void>
       }
     } catch (pyError) {
       console.error('Python service unavailable, using default score 0');
-      // Even if python is down, don't fail lead creation
     }
 
     const lead = await prisma.lead.create({
@@ -34,7 +33,7 @@ export const createLead = async (req: AuthRequest, res: Response): Promise<void>
         email: email || null,
         phone,
         status: status || 'NEW',
-        score: calculatedScore, // <-- SAVE CALCULATED SCORE
+        score: calculatedScore,
         ownerId: userId,
       },
     });
@@ -45,13 +44,13 @@ export const createLead = async (req: AuthRequest, res: Response): Promise<void>
   }
 };
 
-// ... getLeads aur updateLeadStatus waise hi rahenge
 export const getLeads = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const leads = await prisma.lead.findMany({
       where: { ownerId: req.user?.id },
       orderBy: { createdAt: 'desc' },
     });
+
     res.status(200).json({ status: 'success', data: leads });
   } catch (error) {
     res.status(500).json({ status: 'error', message: 'Failed to fetch leads' });
@@ -60,10 +59,11 @@ export const getLeads = async (req: AuthRequest, res: Response): Promise<void> =
 
 export const updateLeadStatus = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string; // <-- Type fix yahan hai
     const { status } = req.body;
     const userId = req.user?.id;
 
+    // Check if lead exists and belongs to user
     const existingLead = await prisma.lead.findFirst({
       where: { id, ownerId: userId },
     });

@@ -36,12 +36,9 @@ export const getOpportunities = async (req: AuthRequest, res: Response): Promise
   }
 };
 
-
-
-
 export const updateOpportunityStage = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const { stage } = req.body;
     const userId = req.user?.id;
 
