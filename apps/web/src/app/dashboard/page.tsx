@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import api from "@/lib/api";
-import Papa from "papaparse"; // <-- NEW IMPORT
+import Papa from "papaparse";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -72,7 +72,7 @@ export default function DashboardPage() {
     }
   };
 
-  // NEW: CSV Upload Handler
+  // CSV Upload Handler
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -113,7 +113,15 @@ export default function DashboardPage() {
         
         {/* Header */}
         <div className="flex justify-between items-center bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-          <h1 className="text-2xl font-bold text-gray-800">ClientSphere Dashboard</h1>
+          <div className="flex items-center gap-4">
+            <h1 className="text-2xl font-bold text-gray-800">ClientSphere Dashboard</h1>
+            <button 
+              onClick={() => router.push('/opportunities')}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-medium transition"
+            >
+              View Sales Pipeline
+            </button>
+          </div>
           <button 
             onClick={handleLogout}
             className="bg-red-500 hover:bg-red-600 text-white px-5 py-2 rounded-lg font-medium transition"

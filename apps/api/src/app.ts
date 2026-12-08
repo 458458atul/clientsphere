@@ -6,6 +6,7 @@ import authRoutes from './routes/auth.routes';
 import leadRoutes from './routes/lead.routes';
 import crmRoutes from './routes/crm.routes';
 import importRoutes from './routes/import.routes'; // <-- NEW
+import opportunityRoutes from './routes/opportunity.routes'; // <-- NEW
 
 const app: Application = express();
 
@@ -18,6 +19,8 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/leads', leadRoutes);
 app.use('/api/v1/crm', crmRoutes);
 app.use('/api/v1/import', importRoutes); // <-- NEW
+
+app.use('/api/v1/opportunities', opportunityRoutes); // <-- NEW
 
 app.get('/api/v1/health', (req: Request, res: Response) => {
   res.status(200).json({ status: 'success', message: 'ClientSphere API is running' });
